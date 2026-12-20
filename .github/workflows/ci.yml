@@ -35,6 +35,14 @@ jobs:
           mkdir -p reports
           python -m pytest --junitxml=reports/junit.xml --cov=app --cov-report=term 2>&1 | tee reports/pytest.log
 
+      - name: AI explains the failure
+        if: failure()
+        env:
+          AI_TOKEN: "none"
+        run: |
+          python ai/ai_explain_failure.py reports/pytest.log --out reports/ai_failure_report.md
+          cat reports/ai_failure_report.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v6
